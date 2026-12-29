@@ -74,6 +74,36 @@ BER = 0.5·erfc(√(Eb/N0))
 
 Run `bpsk_ber.m` in MATLAB or MATLAB Online. No additional toolbox is needed.
 
+## Earlier version: BER vs signal amplitude
+
+`bpsk_amplitude.m` is the first version of this simulation. It changes the signal amplitude A directly instead of setting Eb/N0.
+
+### How the code works
+1. **Generate symbols:** `randi` picks a random position in `x = [-1, 1]`, giving 100,000 equally likely symbols.
+2. **Create noise:** `randn` produces one Gaussian noise value per symbol. The same noise is reused for every A, so only the signal strength changes.
+3. **Sweep the amplitude:** A goes from 0 to 3 in steps of 0.25.
+4. **Channel:** the received signal is `r = A*sig + noise`.
+5. **Detection:** if `r > 0` the receiver decides +1, otherwise -1.
+6. **Count errors:** each detected symbol is compared with the sent one, and BER = errors / total bits.
+7. **Compare with theory:** BER = 0.5 * erfc(A / sqrt(2)), plotted on a logarithmic y-axis.
+
+![BER vs signal amplitude](BER_SignalAmp.png)
+
+| A | Simulated BER |
+|---|---|
+| 0 | 0.4989 |
+| 1 | 0.1564 |
+| 2 | 0.0226 |
+| 3 | 0.0013 |
+
+### What it shows
+- At A = 0 only noise is received, so every decision is a guess and BER is about 0.5.
+- As A increases, the symbols move further from the threshold, so noise causes fewer errors.
+- Doubling the amplitude needs four times the power.
+
+### Link to the Eb/N0 version
+Since Eb = A² and N0 = 2, Eb/N0 = A²/2. So A = 2 corresponds to about 3 dB.
+
 ## Future work
 
 - QPSK modulation
